@@ -43,7 +43,7 @@ public class AccountManager {
     public void processTransfer(String fromAccount, String toAccount, Double value) {
         Double fromBalance = accounts.getOrDefault(fromAccount, 0.0);
         if (fromBalance < value) {
-            System.out.println("Недостаточно средств для перевода: " + fromAccount);
+            //System.out.println("Недостаточно средств для перевода: " + fromAccount);
             return;
         }
         accounts.put(fromAccount, accounts.get(fromAccount) - value);

@@ -10,6 +10,8 @@ public class ConfigLoader {
 
     public void loadConfig() throws IOException {
         Properties props = new Properties();
+        String configPath = "config.properties";
+        System.out.println("Загрузка файла: " + configPath);
         try (FileInputStream fs = new FileInputStream("config.properties")) {
             props.load(fs);
         }
@@ -17,7 +19,7 @@ public class ConfigLoader {
         for (String key : props.stringPropertyNames()) {
             System.out.println(key + " = " + props.getProperty(key));
         }
-        accountFile = props.getProperty("accountFile");
+        accountFile = props.getProperty("accountsFile");
         inputDir = props.getProperty("inputDir");
         archiveDir = props.getProperty("archiveDir");
         reportFile = props.getProperty("reportFile");

@@ -10,37 +10,50 @@ public class BankTransactions {
         try {
             ConfigLoader config = new ConfigLoader();
             config.loadConfig();
+            System.out.println("Передача пути в LoadAccounts: " + config.getAccountFile());
 
             AccountManager accountManager = new AccountManager();
+            System.out.println("Путь к конфигурации: " + config.getAccountFile());
             accountManager.loadAccounts(config.getAccountFile());
 
             StringBuilder repBuilder = new StringBuilder();
-
-            FileProcessor proc = new FileProcessor(config.getInputDir(), config.getArchiveDir(), repBuilder);
+            FileProcessor proc = new FileProcessor(
+                    config.getInputDir(),
+                    config.getArchiveDir(),
+                    config.getReportFile(),
+                    repBuilder
+            );
 
             Scanner scanner = new Scanner(System.in);
             while (true) {
-                System.out.println("Введите 1 для пасинга, 2 для просмотра отчета, 0 для выхода");
+                System.out.println("Введите 1 для парсинга, 2 для просмотра отчета, 0 для выхода");
                 String input = scanner.nextLine();
                 if (input.equals("1")) {
                     proc.parseFiles(accountManager);
                 } else if (input.equals("2")) {
-                    try (java.io.BufferedWriter writer = new java.io.BufferedWriter(new java.io.FileWriter(config.getReportFile()))) {
-                        writer.write("Отчет об остатках на балансах:\n");
-                        for (var entry : accountManager.getAccounts().entrySet()) {
-                            writer.write("счет: " + entry.getKey() + " Баланс: " + entry.getValue() + "\n");
+                    File reportFile = new File(config.getReportFile());
+                    if (reportFile.exists()) {
+                        try (BufferedReader reader = new BufferedReader(new FileReader(reportFile))) {
+                            String line;
+                            System.out.println("Отчет");
+                            while ((line = reader.readLine()) != null) {
+                                System.out.println(line);
+                            }
+                            System.out.println("Конец отчета");
                         }
-                        System.out.println("Отчет сохранен");
+                    } else {
+                        System.out.println("Отчет не сформирован. Выполните обработку файла, выберите пункт 1");
                     }
                 } else if (input.equals("0")) {
                     accountManager.saveAccounts();
-                    System.out.println("Выход из программы");
+                    System.out.println("Вы вышли из программы");
                     break;
                 } else {
-                    System.out.println("Неверное значение, попробуйте снова");
+                    System.out.println("Введено неверное значение");
                 }
             }
-        } catch (IOException e) {
+        } catch (
+                IOException e) {
             e.printStackTrace();
         }
     }
