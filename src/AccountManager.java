@@ -19,15 +19,16 @@ public class AccountManager {
             return;
         }
         List<String> lines = Files.readAllLines(path);
+        System.out.println("Всего строк в файле: " + lines.size());
         for (int i = 0; i < lines.size(); i += 2) {
             if (i + 1 >= lines.size()) break;
-            String line = lines.get(i).trim();
+            String accountNum = lines.get(i).trim();
             String balanceLine = lines.get(i + 1).trim();
-            String[] parts = line.split(":");
-            if (parts.length == 2) {
-                String accountNum = parts[0];
+            try {
                 Double balance = Double.parseDouble(balanceLine);
                 accounts.put(accountNum, balance);
+            } catch (NumberFormatException e) {
+                System.out.println("Некорректное значение баланса: " + balanceLine + "для счета: " + accountNum);
             }
         }
     }
@@ -41,13 +42,24 @@ public class AccountManager {
     }
 
     public void processTransfer(String fromAccount, String toAccount, Double value) {
-        Double fromBalance = accounts.getOrDefault(fromAccount, 0.0);
+        Double fromBalance = accounts.get(fromAccount);
+        Double toBalance = accounts.get(toAccount);
+
+        if (fromBalance == null) {
+            System.out.println("Счет отправитель не найден: " + fromAccount);
+            return;
+        }
+        if (toBalance == null) {
+            System.out.println("Счет получатель не найден: " + toAccount);
+            return;
+        }
+
         if (fromBalance < value) {
             //System.out.println("Недостаточно средств для перевода: " + fromAccount);
             return;
         }
-        accounts.put(fromAccount, accounts.get(fromAccount) - value);
-        accounts.put(toAccount, accounts.get(toAccount) + value);
+        accounts.put(fromAccount,fromBalance - value);
+        accounts.put(toAccount, toBalance + value);
     }
 
     public Map<String, Double> getAccounts() {

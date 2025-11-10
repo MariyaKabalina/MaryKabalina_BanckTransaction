@@ -24,7 +24,7 @@ public class FileProcessor {
     public void parseFiles(AccountManager accountManager) throws IOException {
         repBuilder.setLength(0);
         File inputFolder = new File(inputDir);
-        File[] files = inputFolder.listFiles();
+        File[] files = inputFolder.listFiles((d, name) -> name.matches("transaction\\d*\\.txt"));
         if (files == null) {
             System.out.println("Файлы для обработки не обнаружены" + inputDir);
             return;
